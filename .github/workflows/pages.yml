@@ -1,0 +1,50 @@
+# Every push to main builds the tools and games inside the site's frame and publishes them with GitHub Pages,
+# which serves them at quantumresearch.center/software/. The frame (bar, styles, MathJax) is read from the live
+# site's assets/shell.json; the daily run picks up changes to it. Tests run before the build, so a failing change
+# is never published.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build inside the live site's frame
+        run: python3 build.py --shell https://quantumresearch.center/assets/shell.json --publish _site
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
