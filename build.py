@@ -22,8 +22,8 @@ import shell  # noqa: E402
 from tools import figure_svg, render_tools  # noqa: E402
 from games import render_games  # noqa: E402
 
-SERVED = ('index.html', 'qrc.json', 'tools/', 'games/')
-SUFFIXES = {'.html', '.js', '.css', '.json'}
+SERVED = ('index.html', 'qrc.json', 'part.json', 'sitemap.xml', 'tools/', 'games/')
+SUFFIXES = {'.html', '.js', '.css', '.json', '.xml'}
 
 
 def stamp(source, text):
@@ -39,16 +39,14 @@ def manifest(pages):
     tools = json.loads((ROOT / 'content/tools.json').read_text())['tools']
     games = json.loads((ROOT / 'content/games.json').read_text())['games']
     items = [{'href': 'index.html', 'title': 'Tools and games', 'kind': 'list'}]
-    # Each tool with its own drawing as a still (as the Tools page shows it), styled by tools/tools.css, so the site's
-    # landing page can show the tool rather than a picture of it.
     items += [{'href': t['href'], 'title': t['title'], 'kind': 'tool', 'summary': t['summary'], 'places': t.get('places', []),
-               'scale': t['scale'], 'figure': figure_svg(pages[t['href']], t['figure'])} for t in tools]
+               'scale': t['scale']} for t in tools]
     items += [{'href': g['href'], 'title': g['title'], 'kind': 'game', 'summary': g['summary'], 'places': g.get('places', [])} for g in games]
     missing = sorted(set(i['href'] for i in items) - set(pages))
     if missing:
         raise SystemExit('pages in the manifest that were not built: ' + ', '.join(missing))
     return {'contract': 1, 'component': 'software', 'mount': shell.MOUNT, 'title': 'Tools', 'front': 'index.html', 'pages': items,
-            'files': ['tools/tools.css']}
+            'files': ['tools/tools.css', 'part.json', 'sitemap.xml']}
 
 
 def build(frame):
@@ -62,8 +60,40 @@ def build(frame):
     for source, text in pages.items():
         (ROOT / source).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / source).write_text(text)
-    (ROOT / 'qrc.json').write_text(json.dumps(manifest(pages), indent=1, ensure_ascii=False) + '\n')
+    built = manifest(pages)
+    (ROOT / 'qrc.json').write_text(json.dumps(built, indent=1, ensure_ascii=False) + '\n')
+    (ROOT / 'part.json').write_text(json.dumps(part(built, pages), ensure_ascii=False, separators=(',', ':')) + '\n')
+    (ROOT / 'sitemap.xml').write_text(sitemap(built, frame['site']['url']))
     return pages
+
+
+def part(built, pages):
+    """part.json, contract 1: what the site reads from the tools in the reader's browser, so that a new or changed tool
+    reaches the site's landing page, search and bar menu without a build of the site.
+
+        pages:   [[title, site path, kind, context, [place ids]]]  every page
+        menu:    [[label, site path, note]]                       the tools and games, the front page last
+        figures: {site path: [scale, svg]}                        each tool's own drawing as a still, as the Tools page
+                 shows it, so the landing page shows the tool rather than a picture of it
+        css:     the stylesheet the drawings need (site path, with its content version)
+    """
+    site = lambda href: f'{shell.MOUNT}/{href}'
+    kinds = {'tool': 'Tool', 'game': 'Game', 'list': 'Tools'}
+    entries = [[p['title'], site(p['href']), kinds[p['kind']], '', p.get('places', [])] for p in built['pages']]
+    tools = json.loads((ROOT / 'content/tools.json').read_text())['tools']
+    css = ROOT / 'tools/tools.css'
+    return {'contract': 1, 'part': 'software', 'pages': entries,
+            'menu': [[e[0], e[1], e[2]] for e in entries if e[2] != 'Tools'] + [['All tools and games', site('index.html'), '']],
+            'figures': {site(t['href']): [t['scale'], figure_svg(pages[t['href']], t['figure'])] for t in tools},
+            'css': f"{site('tools/tools.css')}?v={hashlib.sha256(css.read_bytes()).hexdigest()[:10]}"}
+
+
+def sitemap(built, base):
+    """sitemap.xml: the tools' and games' pages, which the site's sitemap index lists with the other parts'."""
+    from html import escape
+    urls = ''.join(f'<url><loc>{escape(base.rstrip("/"))}/{shell.MOUNT}/{escape(p["href"].removesuffix("index.html"))}</loc></url>'
+                   for p in built['pages'])
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>\n'
 
 
 def publish(target):

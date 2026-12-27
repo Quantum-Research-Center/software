@@ -30,6 +30,7 @@ The site and this repository share two files and nothing else.
 - **The manifest, to the site.** `build.py` writes `qrc.json`: every page served here, with the places of the quantum map each tool
   or game is about. The site keeps a copy (`content/components/software.json`, refreshed by `python3 scripts/components.py fetch`). It
   uses that copy to place the tools on the map, list them on place pages, and check its links into this repository.
+- **Read live by the site.** The build also writes `part.json` and `sitemap.xml`, which the site reads in the reader's browser: the tools figure on the site's landing page (each tool's own drawing, with `tools/tools.css`) and the tools in the bar's search and menu. A deploy of this repository reaches them at once, without a build of the site. The format is described in the site's `MAINTAINING.md` ("How the parts join").
 
 ## Building and previewing
 
