@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import shell  # noqa: E402
-from tools import render_tools  # noqa: E402
+from tools import figure_svg, render_tools  # noqa: E402
 from games import render_games  # noqa: E402
 
 SERVED = ('index.html', 'qrc.json', 'tools/', 'games/')
@@ -39,12 +39,16 @@ def manifest(pages):
     tools = json.loads((ROOT / 'content/tools.json').read_text())['tools']
     games = json.loads((ROOT / 'content/games.json').read_text())['games']
     items = [{'href': 'index.html', 'title': 'Tools and games', 'kind': 'list'}]
-    items += [{'href': t['href'], 'title': t['title'], 'kind': 'tool', 'summary': t['summary'], 'places': t.get('places', [])} for t in tools]
+    # Each tool with its own drawing as a still (as the Tools page shows it), styled by tools/tools.css, so the site's
+    # landing page can show the tool rather than a picture of it.
+    items += [{'href': t['href'], 'title': t['title'], 'kind': 'tool', 'summary': t['summary'], 'places': t.get('places', []),
+               'scale': t['scale'], 'figure': figure_svg(pages[t['href']], t['figure'])} for t in tools]
     items += [{'href': g['href'], 'title': g['title'], 'kind': 'game', 'summary': g['summary'], 'places': g.get('places', [])} for g in games]
     missing = sorted(set(i['href'] for i in items) - set(pages))
     if missing:
         raise SystemExit('pages in the manifest that were not built: ' + ', '.join(missing))
-    return {'contract': 1, 'component': 'software', 'mount': shell.MOUNT, 'title': 'Tools', 'front': 'index.html', 'pages': items}
+    return {'contract': 1, 'component': 'software', 'mount': shell.MOUNT, 'title': 'Tools', 'front': 'index.html', 'pages': items,
+            'files': ['tools/tools.css']}
 
 
 def build(frame):
