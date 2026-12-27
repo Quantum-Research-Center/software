@@ -40,7 +40,7 @@ def up(source):
 def crumbs(source, title):
     """Map › Tools › the page; the front page is Map › Tools."""
     root, front = up(source), os.path.relpath('index.html', os.path.dirname(source) or '.')
-    items = [(root + 'index.html', 'Map')] + ([] if source == 'index.html' else [(front, 'Tools')])
+    items = [(root + 'map/index.html', 'Map')] + ([] if source == 'index.html' else [(front, 'Tools')])
     links = ''.join(f'<li><a href="{escape(h, quote=True)}">{escape(label)}</a></li>' for h, label in items)
     return f'<nav class="breadcrumbs site-crumbs" aria-label="Breadcrumb"><ol>{links}<li><span aria-current="page">{escape(title)}</span></li></ol></nav>'
 
