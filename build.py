@@ -72,7 +72,7 @@ def part(built, pages):
     reaches the site's landing page, search and bar menu without a build of the site.
 
         pages:   [[title, site path, kind, context, [place ids]]]  every page
-        menu:    [[label, site path, note]]                       the tools and games, the front page last
+        menu:    [[label, site path, note]]                       the front page's two parts, then the front page
         figures: {site path: [scale, svg]}                        each tool's own drawing as a still, as the Tools page
                  shows it, so the landing page shows the tool rather than a picture of it
         css:     the stylesheet the drawings need (site path, with its content version)
@@ -83,7 +83,8 @@ def part(built, pages):
     tools = json.loads((ROOT / 'content/tools.json').read_text())['tools']
     css = ROOT / 'tools/tools.css'
     return {'contract': 1, 'part': 'software', 'pages': entries,
-            'menu': [[e[0], e[1], e[2]] for e in entries if e[2] != 'Tools'] + [['All tools and games', site('index.html'), '']],
+            'menu': [['Visualizations', site('index.html#visualizations'), ''], ['Games', site('index.html#games'), ''],
+                     ['All tools and games', site('index.html'), '']],
             'figures': {site(t['href']): [t['scale'], figure_svg(pages[t['href']], t['figure'])] for t in tools},
             'css': f"{site('tools/tools.css')}?v={hashlib.sha256(css.read_bytes()).hexdigest()[:10]}"}
 

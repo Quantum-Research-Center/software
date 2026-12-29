@@ -1336,7 +1336,7 @@ def tool_gallery(data, bodies):
                       f'<p class="tool-summary">{e(item["summary"])}</p></li>' for item in data['planned'])
     return ('<header class="editorial-intro compact"><p class="eyebrow">Tools</p>'
             '<h1>Interactive models of quantum states</h1></header>'
-            f'<ol class="tool-gallery" aria-label="Models">{tiles}</ol>'
+            f'<ol class="tool-gallery" id="visualizations" aria-label="Models">{tiles}</ol>'
             + (f'<ul class="tool-gallery is-planned" aria-label="In preparation">{planned}</ul>' if planned else '')
             + '<p class="tool-note">Each model runs in the page, with no account and no tracking; every control has a keyboard path.</p>')
 
