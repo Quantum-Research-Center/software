@@ -168,7 +168,7 @@ def render_quantum_2028(shell):
              ' away from your largest plus tile, which they would cancel rather than grow.</li>'
              '<li>Before a risky contact, compare the two choices: observe now and live with the result, or spend'
              ' a slide rejoining the halves where you want the tile.</li></ol></section>')
-    body = ('<header class="editorial-intro compact"><p class="eyebrow">Games / Quantum 2028</p>'
+    body = ('<header class="editorial-intro compact">'
             '<h1>Quantum 2028: a merge that lands in two places</h1>'
             '<p>A sliding-tile puzzle built on how identical photons behave at a beam splitter. Equal tiles merge,'
             ' but the merged tile is held in both of their cells until you look, or until it meets another'

@@ -848,7 +848,7 @@ def render_two_qubit(root, shell):
                   f'<span id="amp-phase-{key}">{"—" if empty else "0°"}</span></p>'
                   '</div>')
     body = (
-        '<header class="editorial-intro compact qubit-intro"><p class="eyebrow">Tools / Two-qubit state</p>'
+        '<header class="editorial-intro compact qubit-intro">'
         '<h1>A two-qubit state in one plane</h1>'
         '<p>A two-qubit state is four complex numbers, and a complex number is a vector. So the whole state fits'
         ' in one ordinary plane: four arrows whose lengths are the magnitudes and whose angles are the phases.'
@@ -1064,7 +1064,7 @@ def render_three_qubit(root, shell):
                          for index, name in enumerate(THREE_QUBITS))
     pairs = ''.join(f'<option value="{key}">{label}</option>' for key, label in THREE_TWO_QUBIT)
     body = (
-        '<header class="editorial-intro compact qubit-intro"><p class="eyebrow">Tools / Three-qubit state</p>'
+        '<header class="editorial-intro compact qubit-intro">'
         '<h1>A three-qubit state with one reference qubit</h1>'
         '<p>A three-qubit pure state is eight complex numbers, so it is eight arrows in one plane. Choose'
         ' one qubit as the reference and the same state reads |0⟩|φ₀⟩ + |1⟩|φ₁⟩: two two-qubit states, one'
@@ -1662,7 +1662,6 @@ def render_majorana(root, shell):
                    f'<p class="majorana-polynomial" id="majorana-polynomial">\\({majorana_polynomial_tex(MAJORANA_DEFAULT)}\\)</p>'
                    '</div>')
     body = ('<header class="editorial-intro compact qubit-intro">'
-            '<p class="eyebrow">Tools / Majorana constellation</p>'
             '<h1>A symmetric state as n points</h1>'
             r'<p>A symmetric state of \(n\) qubits is not a list of \(2^n\) amplitudes: it is \(n\)'
             ' directions on one sphere. Drag a star, or prepare a known state, and the symmetric state — its Dicke'
@@ -1784,7 +1783,7 @@ def render_tools(root, shell):
                    '</div><p class="measure-result" id="measure-result">Measure in the computational basis.'
                    '</p><p class="measure-tally" id="measure-tally">No measurements yet.</p>'
                    '<p class="sr-only" id="state-status" role="status" aria-live="polite"></p></fieldset>')
-    tool_body = ('<header class="editorial-intro compact qubit-intro"><p class="eyebrow">Tools / Single-qubit state</p>'
+    tool_body = ('<header class="editorial-intro compact qubit-intro">'
                  '<h1>One qubit, one sphere.</h1>'
                  '<p>A pure state of a single qubit has two physical angles. Drag the arrow on the Bloch sphere, or'
                  ' set θ and φ directly. The green n̂ handle chooses the axis any unitary turns about: drag it, or'
